@@ -1,5 +1,7 @@
 # Puntos — transaction event ingestion prototype
 
+[![CI](https://github.com/joaquincurrais95-eng/puntos/actions/workflows/verify.yml/badge.svg)](https://github.com/joaquincurrais95-eng/puntos/actions/workflows/verify.yml)
+
 Python/FastAPI API with SQLAlchemy, Alembic and PostgreSQL, plus a React/TypeScript UI prototype. The implemented slice accepts authenticated transaction events, stores them and lists them without duplicating the same tenant/transaction pair.
 
 **Status:** local development prototype. Authentication currently maps one configured API key to `demo-tenant`. This is not a completed multi-tenant loyalty platform.
@@ -56,6 +58,19 @@ cd backend
 pytest -q
 ```
 The API regression suite uses isolated SQLite databases. CI additionally applies migrations and runs a smoke flow against PostgreSQL 16, and builds the frontend.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  Client["Local client / React UI"] --> API["FastAPI routes"]
+  API --> Validation["Pydantic validation"]
+  Validation --> Session["SQLAlchemy session"]
+  Session --> DB["PostgreSQL events table"]
+  DB --> Unique["Unique tenant + transaction constraint"]
+```
+
+The configured API key maps to one demo tenant. The events view uses the API; other UI sections contain demonstration data.
 
 ## Architecture and limits
 - Routes → Pydantic validation → SQLAlchemy sessions → events table.
